@@ -1,0 +1,424 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PJOK Adventure Game</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;min-height:100vh;font-family:"Trebuchet MS",Arial,sans-serif;text-align:center;color:#24452b;background:linear-gradient(#8de0ff,#d9f7c8 65%,#8ed16f)}
+.kotak{max-width:760px;margin:20px auto;padding:24px;background:white;border:4px solid white;border-radius:24px;box-shadow:0 7px 0 #4c9d57,0 12px 24px #245c3525}
+h1{color:#167443}h2{color:#236b9a}p{line-height:1.6}
+button{margin:5px;padding:12px 16px;border:0;border-radius:12px;background:linear-gradient(#36c96b,#159447);color:white;font-size:15px;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(1.08)}button:disabled{background:#9ba79e;cursor:not-allowed}
+input,textarea,select{width:100%;padding:12px;margin:8px 0;border:2px solid #b8d9c0;border-radius:10px;font:inherit}
+textarea{min-height:200px}
+.daftar-misi{display:flex;flex-direction:column;gap:9px;margin:16px 0}
+.daftar-misi button{width:100%}
+.kartu{margin:12px 0;padding:15px;text-align:left;background:#f0faed;border:2px solid #9bd4a1;border-radius:14px}
+.kartu h3{color:#167443}
+.skor{display:inline-block;padding:10px 16px;color:#795000;font-size:20px;font-weight:bold;background:#fff3a6;border:2px solid #f5c842;border-radius:14px}
+.berhasil{color:#16803c;font-weight:bold}.peringatan{color:#b42318;font-weight:bold}.kecil{color:#617365;font-size:14px}
+.juara{background:linear-gradient(#fff8c7,#ffe680);border:3px solid #f1bf22;text-align:center}
+@media(max-width:480px){body{padding:8px}.kotak{padding:17px 12px}}
+</style>
+</head>
+<body>
+
+<section class="kotak" id="awal">
+<h1>🏃 PJOK Adventure Game</h1>
+<h2>Petualangan Seru Gerak Lokomotor!</h2>
+<p>Ayo berjalan, berlari, dan melompat untuk menyelesaikan misi.</p>
+<p>👥 Bentuk kelompok, selesaikan tantangan, dan kumpulkan poin!</p>
+<button onclick="mulai()">Mulai Petualangan 🚀</button>
+</section>
+
+<section class="kotak" id="kelompok" hidden>
+<h1>👥 Pembagian Kelompok</h1>
+<p>Masukkan nama murid. Satu nama pada setiap baris.</p>
+<textarea id="daftarNama" placeholder="Nama murid..."></textarea>
+<label for="jumlahKelompok">Jumlah kelompok</label>
+<select id="jumlahKelompok">
+<option value="2">2 kelompok</option>
+<option value="3">3 kelompok</option>
+<option value="4" selected>4 kelompok</option>
+<option value="5">5 kelompok</option>
+<option value="6">6 kelompok</option>
+<option value="8">8 kelompok</option>
+</select>
+<button onclick="acakKelompok()">🎲 Acak Kelompok</button>
+<p id="pesanKelompok"></p>
+<div id="hasilKelompok"></div>
+<button id="lanjutMenu" onclick="keMenu()" hidden>Lanjut ke Menu Misi ➡️</button>
+<p><button onclick="tampil('awal')">⬅️ Halaman Awal</button></p>
+</section>
+
+<section class="kotak" id="menu" hidden>
+<h1>🗺️ Menu Petualangan</h1>
+<p>Pilih kelompok yang akan mengikuti misi.</p>
+<label for="pilihKelompok">Kelompok aktif</label>
+<select id="pilihKelompok" onchange="gantiKelompok()"></select>
+<p class="skor" id="totalSkor">Skor: 0 dari 100</p>
+<div class="daftar-misi">
+<button onclick="bukaMisi(1)">🎯 Misi 1: Tebak Gerak</button>
+<button onclick="bukaMisi(2)">🐊 Misi 2: Menyeberangi Sungai Buaya</button>
+<button onclick="bukaMisi(3)">🏆 Misi 3: Petualangan Gerak</button>
+</div>
+<button onclick="rekap()">📊 Rekap Semua Kelompok</button>
+<button onclick="tampil('kelompok')">👥 Atur Ulang Kelompok</button>
+</section>
+
+<section class="kotak" id="misi1" hidden>
+<h1>🎯 Misi 1: Tebak Gerak</h1>
+<p id="namaMisi1"></p>
+<p id="nomorSoal"></p>
+<h2 id="pertanyaan"></h2>
+<div class="daftar-misi" id="pilihanJawaban"></div>
+<p id="umpanBalik"></p>
+<p class="skor" id="skorKuis">Skor: 0 dari 25</p>
+<button id="lanjutSoal" onclick="berikutnya()" hidden>Pertanyaan Berikutnya ➡️</button>
+<button onclick="ulangKuis()">🔄 Ulangi Kuis</button>
+<button onclick="keMenu()">⬅️ Kembali ke Menu</button>
+</section>
+
+<section class="kotak" id="misi2" hidden>
+<h1>🐊 Misi 2: Menyeberangi Sungai Buaya</h1>
+<p id="namaMisi2"></p>
+<p>Jadilah petualang dengan menyelesaikan tiga tantangan gerak lokomotor!</p>
+<p class="kecil">Guru mengamati praktik murid dan memberikan nilai 0–10 pada setiap tantangan.</p>
+<p class="skor" id="skorMisi2">Skor: 0 dari 30</p>
+
+<div class="kartu">
+<h3>🟢 Tantangan 1 — Lompatan Penjelajah</h3>
+<p>Melompat dengan tumpuan satu kaki dari satu pijakan ke pijakan berikutnya. Jaga keseimbangan.</p>
+<p class="kecil">Alat: hulahop atau penanda datar yang tidak licin.</p>
+<label for="nilai0">Nilai kelompok (0–10)</label>
+<input id="nilai0" type="number" min="0" max="10" value="0">
+<button onclick="simpanNilai(0)">Simpan Nilai Tantangan 1</button>
+</div>
+
+<div class="kartu">
+<h3>🔵 Tantangan 2 — Loncatan Batu Sungai</h3>
+<p>Meloncat menggunakan kedua kaki dari satu pijakan ke pijakan berikutnya, lalu mendarat dengan seimbang.</p>
+<p class="kecil">Atur jarak pijakan sesuai kemampuan murid.</p>
+<label for="nilai1">Nilai kelompok (0–10)</label>
+<input id="nilai1" type="number" min="0" max="10" value="0">
+<button onclick="simpanNilai(1)">Simpan Nilai Tantangan 2</button>
+</div>
+
+<div class="kartu">
+<h3>🟡 Tantangan 3 — Jalan Garis Lurus</h3>
+<p>Berjalan mengikuti garis lurus dengan langkah perlahan dan tetap menjaga keseimbangan tubuh.</p>
+<p class="kecil">Alat: garis lapangan atau jalur datar yang aman.</p>
+<label for="nilai2">Nilai kelompok (0–10)</label>
+<input id="nilai2" type="number" min="0" max="10" value="0">
+<button onclick="simpanNilai(2)">Simpan Nilai Tantangan 3</button>
+</div>
+
+<p id="pesanMisi2"></p>
+<button onclick="resetMisi2()">🔄 Reset Nilai Misi 2</button>
+<button onclick="keMenu()">⬅️ Kembali ke Menu</button>
+</section>
+
+<section class="kotak" id="misi3" hidden>
+<h1>🏆 Misi 3: Petualangan Gerak — The Lost Treasure</h1>
+<p id="namaMisi3"></p>
+<p>Selesaikan permainan bersama kelompokmu dan kumpulkan harta karun!</p>
+<p class="kecil">Guru mengamati praktik kelompok, lalu memberikan nilai 0–15 untuk setiap permainan.</p>
+<p class="skor" id="skorMisi3">Skor: 0 dari 45</p>
+
+<div class="kartu">
+<h3>🐰 Permainan 1 — Loncat Kelinci</h3>
+<p>Pemain pertama melompat seperti kelinci sambil membawa satu cone. Pada titik lompatan terakhir, pemain meletakkan cone. Pemain berikutnya mengulang secara bergiliran sampai semua anggota mendapat giliran.</p>
+<p class="kecil"><b>Aturan:</b> Bergiliran, menjaga jarak, dan mendarat dengan aman.</p>
+<label for="nilaiM3_0">Nilai kelompok (0–15)</label>
+<input id="nilaiM3_0" type="number" min="0" max="15" value="0">
+<button onclick="simpanNilaiMisi3(0)">Simpan Nilai Loncat Kelinci</button>
+</div>
+
+<div class="kartu">
+<h3>🤝 Permainan 2 — Jemput Teman</h3>
+<p>Pemain pertama berlari menjemput seorang teman dan bergandengan tangan. Mereka berlari bersama untuk menjemput teman berikutnya. Lanjutkan sampai semua anggota berkumpul dan mencapai garis akhir.</p>
+<p class="kecil"><b>Aturan:</b> Berlari dengan terkendali, tidak menarik teman, dan bekerja sama.</p>
+<label for="nilaiM3_1">Nilai kelompok (0–15)</label>
+<input id="nilaiM3_1" type="number" min="0" max="15" value="0">
+<button onclick="simpanNilaiMisi3(1)">Simpan Nilai Jemput Teman</button>
+</div>
+
+<div class="kartu">
+<h3>🔺 Permainan 3 — Susun Cone</h3>
+<p>Kelompok menyusun lima cone sesuai urutan yang ditentukan guru. Setiap giliran, murid hanya boleh memindahkan satu cone. Anggota bergantian dan boleh saling memberi arahan sampai susunan benar.</p>
+<p class="kecil"><b>Aturan:</b> Satu cone per giliran, semua anggota berpartisipasi, dan utamakan keselamatan.</p>
+<label for="nilaiM3_2">Nilai kelompok (0–15)</label>
+<input id="nilaiM3_2" type="number" min="0" max="15" value="0">
+<button onclick="simpanNilaiMisi3(2)">Simpan Nilai Susun Cone</button>
+</div>
+
+<p id="pesanMisi3"></p>
+<button onclick="resetMisi3()">🔄 Reset Nilai Misi 3</button>
+<button onclick="keMenu()">⬅️ Kembali ke Menu</button>
+</section>
+
+<section class="kotak" id="halamanRekap" hidden>
+<h1>📊 Rekap Skor Kelompok</h1>
+<div id="isiRekap"></div>
+<button onclick="lihatJuara()">🏆 Lihat Juara 1</button>
+<button onclick="keMenu()">⬅️ Kembali ke Menu</button>
+</section>
+
+<section class="kotak" id="halamanJuara" hidden>
+<h1>🏆 Pengumuman Juara</h1>
+<div style="font-size:76px;margin:12px">🥇</div>
+<h2 id="judulJuara">Juara 1</h2>
+<div id="detailJuara"></div>
+<p>Selamat kepada kelompok dengan skor tertinggi! Terus junjung sportivitas dan kerja sama.</p>
+<button onclick="rekap()">⬅️ Kembali ke Rekap Nilai</button>
+<button onclick="keMenu()">🏠 Kembali ke Menu</button>
+</section>
+
+<script>
+const soal=[
+{tanya:"1. Gerakan berpindah tempat dari satu titik ke titik lain disebut ...",pilihan:["Gerak diam","Gerak lokomotor","Gerak duduk","Gerak manipulatif"],benar:1},
+{tanya:"2. Gerakan berpindah tempat dengan langkah kaki bergantian disebut ...",pilihan:["Berjalan","Membungkuk","Memutar badan","Duduk"],benar:0},
+{tanya:"3. Gerakan berpindah tempat dengan langkah cepat disebut ...",pilihan:["Duduk","Berlari","Mengayunkan tangan","Berdiri"],benar:1},
+{tanya:"4. Gerakan melompat biasanya menggunakan tumpuan ...",pilihan:["Satu kaki","Kedua tangan","Kepala","Punggung"],benar:0},
+{tanya:"5. Gerakan meloncat dilakukan dengan tolakan menggunakan ...",pilihan:["Kedua kaki","Satu tangan","Kedua tangan","Siku"],benar:0}
+];
+
+const namaTantangan=["Lompatan Penjelajah","Loncatan Batu Sungai","Jalan Garis Lurus"];
+const namaPermainan=["Loncat Kelinci","Jemput Teman","Susun Cone"];
+
+let kelompok=[],dataSkor=[],aktif=0,nomor=0,skorKuis=0,sudahMenjawab=false;
+
+function dataAktif(){return dataSkor[aktif]}
+function skorBaru(){
+return{kuis:0,kuisSelesai:false,nilaiMisi2:[null,null,null],nilaiMisi3:[null,null,null]}
+}
+function tampil(id){
+document.querySelectorAll("body > section").forEach(s=>s.hidden=true);
+document.getElementById(id).hidden=false;
+}
+function mulai(){
+if(!document.getElementById("daftarNama").value.trim()){
+document.getElementById("daftarNama").value=Array.from({length:24},(_,i)=>"Murid "+(i+1)).join("\n");
+}
+tampil("kelompok");
+}
+function acakKelompok(){
+const nama=document.getElementById("daftarNama").value.split("\n").map(n=>n.trim()).filter(Boolean);
+const jumlah=Number(document.getElementById("jumlahKelompok").value);
+const unik=new Set(nama.map(n=>n.toLowerCase()));
+const pesan=document.getElementById("pesanKelompok");
+
+if(nama.length<jumlah){
+pesan.textContent="Jumlah murid tidak cukup untuk jumlah kelompok tersebut.";
+pesan.className="peringatan";return;
+}
+if(unik.size!==nama.length){
+pesan.textContent="Ada nama murid yang tercatat lebih dari satu kali.";
+pesan.className="peringatan";return;
+}
+
+for(let i=nama.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[nama[i],nama[j]]=[nama[j],nama[i]];
+}
+kelompok=Array.from({length:jumlah},()=>[]);
+nama.forEach((murid,i)=>kelompok[i%jumlah].push(murid));
+dataSkor=kelompok.map(()=>skorBaru());
+aktif=0;
+
+const hasil=document.getElementById("hasilKelompok");
+hasil.innerHTML="";
+kelompok.forEach((anggota,i)=>{
+const kartu=document.createElement("div");kartu.className="kartu";
+const judul=document.createElement("h3");
+judul.textContent=`👥 Kelompok ${i+1} (${anggota.length} murid)`;
+kartu.appendChild(judul);
+const daftar=document.createElement("ol");
+anggota.forEach(n=>{
+const li=document.createElement("li");li.textContent=n;daftar.appendChild(li);
+});
+kartu.appendChild(daftar);hasil.appendChild(kartu);
+});
+
+const pilih=document.getElementById("pilihKelompok");
+pilih.innerHTML="";
+kelompok.forEach((_,i)=>{
+const opsi=document.createElement("option");
+opsi.value=i;opsi.textContent="Kelompok "+(i+1);pilih.appendChild(opsi);
+});
+
+pesan.textContent=`${nama.length} murid berhasil dibagi menjadi ${jumlah} kelompok.`;
+pesan.className="berhasil";
+document.getElementById("lanjutMenu").hidden=false;
+}
+function keMenu(){
+if(!kelompok.length){alert("Silakan buat kelompok terlebih dahulu.");return;}
+document.getElementById("pilihKelompok").value=aktif;
+perbaruiTotal();tampil("menu");
+}
+function gantiKelompok(){
+aktif=Number(document.getElementById("pilihKelompok").value);
+perbaruiTotal();
+}
+function bukaMisi(n){
+if(!kelompok.length){alert("Buat kelompok terlebih dahulu.");return;}
+if(n===1){
+mulaiKuis();
+document.getElementById("namaMisi1").textContent="Kelompok "+(aktif+1);
+tampil("misi1");
+}else if(n===2){
+document.getElementById("namaMisi2").textContent="Kelompok "+(aktif+1);
+perbaruiMisi2();tampil("misi2");
+}else{
+document.getElementById("namaMisi3").textContent="Kelompok "+(aktif+1);
+perbaruiMisi3();tampil("misi3");
+}
+}
+function mulaiKuis(){
+nomor=0;skorKuis=0;sudahMenjawab=false;
+document.getElementById("umpanBalik").textContent="";
+document.getElementById("lanjutSoal").hidden=true;
+tampilkanSoal();
+}
+function tampilkanSoal(){
+sudahMenjawab=false;
+const s=soal[nomor];
+document.getElementById("nomorSoal").textContent=`Pertanyaan ${nomor+1} dari ${soal.length}`;
+document.getElementById("pertanyaan").textContent=s.tanya;
+document.getElementById("skorKuis").textContent=`Skor: ${skorKuis} dari 25`;
+document.getElementById("umpanBalik").textContent="";
+document.getElementById("lanjutSoal").hidden=true;
+const wadah=document.getElementById("pilihanJawaban");
+wadah.innerHTML="";
+s.pilihan.forEach((teks,i)=>{
+const tombol=document.createElement("button");
+tombol.textContent=`${String.fromCharCode(65+i)}. ${teks}`;
+tombol.onclick=()=>jawab(i);wadah.appendChild(tombol);
+});
+}
+function jawab(pilihan){
+if(sudahMenjawab)return;
+sudahMenjawab=true;
+const pesan=document.getElementById("umpanBalik");
+if(pilihan===soal[nomor].benar){
+skorKuis+=5;pesan.textContent="✅ Benar! Kelompok mendapat 5 poin.";pesan.className="berhasil";
+}else{
+pesan.textContent="❌ Belum tepat. Jawaban benar: "+soal[nomor].pilihan[soal[nomor].benar]+".";
+pesan.className="peringatan";
+}
+document.getElementById("skorKuis").textContent=`Skor: ${skorKuis} dari 25`;
+document.querySelectorAll("#pilihanJawaban button").forEach(b=>b.disabled=true);
+const lanjut=document.getElementById("lanjutSoal");
+lanjut.hidden=false;
+lanjut.textContent=nomor===soal.length-1?"Lihat Hasil 🏆":"Pertanyaan Berikutnya ➡️";
+}
+function berikutnya(){
+if(nomor<soal.length-1){nomor++;tampilkanSoal();return;}
+dataAktif().kuis=skorKuis;dataAktif().kuisSelesai=true;
+document.getElementById("pertanyaan").textContent="🎉 Kuis Selesai!";
+document.getElementById("nomorSoal").textContent=`Skor akhir kelompok: ${skorKuis} dari 25 poin`;
+document.getElementById("pilihanJawaban").innerHTML="";
+document.getElementById("umpanBalik").textContent="Hebat! Lanjutkan petualangan ke misi berikutnya.";
+document.getElementById("lanjutSoal").hidden=true;
+perbaruiTotal();
+}
+function ulangKuis(){mulaiKuis()}
+
+function simpanNilai(i){
+const input=document.getElementById("nilai"+i),nilai=Number(input.value);
+if(input.value.trim()===""||!Number.isFinite(nilai)||nilai<0||nilai>10||!Number.isInteger(nilai)){
+alert("Masukkan nilai bilangan bulat dari 0 sampai 10.");return;
+}
+dataAktif().nilaiMisi2[i]=nilai;
+document.getElementById("pesanMisi2").textContent=`Nilai ${namaTantangan[i]} tersimpan: ${nilai}/10.`;
+document.getElementById("pesanMisi2").className="berhasil";
+perbaruiMisi2();perbaruiTotal();
+}
+function perbaruiMisi2(){
+const d=dataAktif();let total=0;
+d.nilaiMisi2.forEach((nilai,i)=>{
+document.getElementById("nilai"+i).value=nilai===null?0:nilai;
+if(nilai!==null)total+=nilai;
+});
+document.getElementById("skorMisi2").textContent=`Skor: ${total} dari 30`;
+}
+function resetMisi2(){
+dataAktif().nilaiMisi2=[null,null,null];
+[0,1,2].forEach(i=>document.getElementById("nilai"+i).value=0);
+document.getElementById("pesanMisi2").textContent="";
+perbaruiMisi2();perbaruiTotal();
+}
+
+function simpanNilaiMisi3(i){
+const input=document.getElementById("nilaiM3_"+i),nilai=Number(input.value);
+if(input.value.trim()===""||!Number.isFinite(nilai)||nilai<0||nilai>15||!Number.isInteger(nilai)){
+alert("Masukkan nilai bilangan bulat dari 0 sampai 15.");return;
+}
+dataAktif().nilaiMisi3[i]=nilai;
+document.getElementById("pesanMisi3").textContent=`Nilai ${namaPermainan[i]} tersimpan: ${nilai}/15.`;
+document.getElementById("pesanMisi3").className="berhasil";
+perbaruiMisi3();perbaruiTotal();
+}
+function perbaruiMisi3(){
+const d=dataAktif();let total=0;
+d.nilaiMisi3.forEach((nilai,i)=>{
+document.getElementById("nilaiM3_"+i).value=nilai===null?0:nilai;
+if(nilai!==null)total+=nilai;
+});
+document.getElementById("skorMisi3").textContent=`Skor: ${total} dari 45`;
+}
+function resetMisi3(){
+dataAktif().nilaiMisi3=[null,null,null];
+[0,1,2].forEach(i=>document.getElementById("nilaiM3_"+i).value=0);
+document.getElementById("pesanMisi3").textContent="";
+perbaruiMisi3();perbaruiTotal();
+}
+function hitungTotal(d){
+const m2=d.nilaiMisi2.reduce((sum,n)=>sum+(n===null?0:n),0);
+const m3=d.nilaiMisi3.reduce((sum,n)=>sum+(n===null?0:n),0);
+return d.kuis+m2+m3;
+}
+function perbaruiTotal(){
+if(!dataSkor.length)return;
+document.getElementById("totalSkor").textContent=`Skor Kelompok ${aktif+1}: ${hitungTotal(dataAktif())} dari 100`;
+}
+
+function rekap(){
+const wadah=document.getElementById("isiRekap");
+wadah.innerHTML="";
+kelompok.forEach((anggota,i)=>{
+const d=dataSkor[i];
+const m2=d.nilaiMisi2.reduce((s,n)=>s+(n===null?0:n),0);
+const m3=d.nilaiMisi3.reduce((sum,n)=>sum+(n===null?0:n),0);
+const kartu=document.createElement("div");kartu.className="kartu";
+const judul=document.createElement("h3");judul.textContent=`Kelompok ${i+1}`;kartu.appendChild(judul);
+const a=document.createElement("p");a.textContent="Anggota: "+anggota.join(", ");kartu.appendChild(a);
+const r=document.createElement("p");r.textContent=`Misi 1: ${d.kuis}/25 | Misi 2: ${m2}/30 | Misi 3: ${m3}/45`;kartu.appendChild(r);
+const t=document.createElement("p");t.className="skor";t.textContent=`Total: ${hitungTotal(d)}/100`;kartu.appendChild(t);
+wadah.appendChild(kartu);
+});
+tampil("halamanRekap");
+}
+
+function lihatJuara(){
+if(!kelompok.length){alert("Buat kelompok terlebih dahulu.");return;}
+const nilaiTertinggi=Math.max(...dataSkor.map(d=>hitungTotal(d)));
+const pemenang=dataSkor.map((d,i)=>({d,i,skor:hitungTotal(d)})).filter(x=>x.skor===nilaiTertinggi);
+const wadah=document.getElementById("detailJuara");
+wadah.innerHTML="";
+document.getElementById("judulJuara").textContent=pemenang.length>1?"Juara 1 Bersama!":"Juara 1";
+pemenang.forEach(x=>{
+const kartu=document.createElement("div");kartu.className="kartu juara";
+const h=document.createElement("h3");h.textContent=`🥇 Kelompok ${x.i+1}`;kartu.appendChild(h);
+const a=document.createElement("p");a.textContent="Anggota: "+kelompok[x.i].join(", ");kartu.appendChild(a);
+const s=document.createElement("p");s.className="skor";s.textContent=`Skor akhir: ${x.skor}/100`;kartu.appendChild(s);
+wadah.appendChild(kartu);
+});
+tampil("halamanJuara");
+}
+</script>
+</body>
+</html>
